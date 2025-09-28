@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nota Interaktif: Sel Kimia (Sel Galvani)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .bg-utama { background-color: #F0FFF4; }
+        .bg-hijau { background-color: #2F855A; }
+        .teks-hijau { color: #2F855A; }
+        .border-hijau { border-color: #38A169; }
+        .btn-hijau {
+            background-color: #38A169;
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+        .btn-hijau:hover {
+            background-color: #2F855A;
+        }
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 250px;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            flex-direction: column;
+        }
+        .flip-card-front {
+            background-color: #fff;
+            border: 2px solid #38A169;
+        }
+        .flip-card-back {
+            background-color: #38A169;
+            color: white;
+            transform: rotateY(180deg);
+        }
+        .lang-toggle button {
+            background-color: #4A5568;
+        }
+        .list-alpha {
+            list-style-type: lower-alpha;
+        }
+    </style>
+</head>
+<body class="bg-utama">
+
+    <div id="app" class="max-w-7xl mx-auto p-4 md:p-8">
+        <!-- Navigasi -->
+        <nav class="bg-hijau text-white rounded-lg shadow-lg p-4 mb-8 flex justify-between items-center flex-wrap gap-4">
+            <h1 class="text-lg md:text-2xl font-bold"><i class="fas fa-flask-vial mr-2"></i> {{ t.mainTitle }}</h1>
+            <div class="flex items-center space-x-1 md:space-x-2">
+                <button @click="tukarPapar('nota')" :class="{ 'bg-white text-green-800': paparan === 'nota', 'hover:bg-green-700': paparan !== 'nota' }" class="px-3 py-2 rounded-md text-sm md:text-base font-semibold transition">
+                    <i class="fas fa-book-open mr-1 md:mr-2"></i>{{ t.nav.nota }}
+                </button>
+                <button @click="tukarPapar('eksperimen')" :class="{ 'bg-white text-green-800': paparan === 'eksperimen', 'hover:bg-green-700': paparan !== 'eksperimen' }" class="px-3 py-2 rounded-md text-sm md:text-base font-semibold transition">
+                    <i class="fas fa-vials mr-1 md:mr-2"></i>{{ t.nav.eksperimen }}
+                </button>
+                 <button @click="tukarPapar('struktur')" :class="{ 'bg-white text-green-800': paparan === 'struktur', 'hover:bg-green-700': paparan !== 'struktur' }" class="px-3 py-2 rounded-md text-sm md:text-base font-semibold transition">
+                    <i class="fas fa-file-alt mr-1 md:mr-2"></i>{{ t.nav.struktur }}
+                </button>
+                <button @click="tukarPapar('kuiz')" :class="{ 'bg-white text-green-800': paparan === 'kuiz', 'hover:bg-green-700': paparan !== 'kuiz' }" class="px-3 py-2 rounded-md text-sm md:text-base font-semibold transition">
+                    <i class="fas fa-question-circle mr-1 md:mr-2"></i>{{ t.nav.kuiz }}
+                </button>
+                 <div class="flex items-center ml-4 rounded-md lang-toggle">
+                    <button @click="setLanguage('bm')" :class="{'bg-white text-green-800': currentLanguage === 'bm'}" class="px-3 py-1 text-sm font-semibold rounded-l-md transition">BM</button>
+                    <button @click="setLanguage('en')" :class="{'bg-white text-green-800': currentLanguage === 'en'}" class="px-3 py-1 text-sm font-semibold rounded-r-md transition">EN</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Bahagian Nota -->
+        <main v-if="paparan === 'nota'">
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                <header class="text-center mb-8 border-b-2 border-hijau pb-4">
+                    <h2 class="text-3xl md:text-4xl font-bold teks-hijau">{{ t.nota.title }}</h2>
+                    <p class="text-gray-600 mt-2">{{ t.nota.subtitle }}</p>
+                </header>
+                <section class="mb-12">
+                    <h3 class="text-2xl font-semibold teks-hijau mb-4"><i class="fas fa-bolt mr-2"></i> {{ t.nota.whatIs.title }}</h3>
+                    <div class="bg-green-50 p-6 rounded-lg border-l-4 border-hijau">
+                        <p class="text-gray-700 leading-relaxed">{{ t.nota.whatIs.content }}</p>
+                    </div>
+                </section>
+                <div class="my-8 text-center">
+                    <img src="https://i.postimg.cc/G2mhbgKG/sel-kimia.jpg" alt="Rajah Sel Daniell" class="mx-auto rounded-lg shadow-md border-4 border-white">
+                    <p class="text-sm text-gray-500 mt-2 italic">{{ t.nota.diagramCaption }}</p>
+                </div>
+                <section class="mb-12">
+                    <h3 class="text-2xl font-semibold teks-hijau mb-6"><i class="fas fa-cogs mr-2"></i> {{ t.nota.components.title }}</h3>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div v-for="component in t.nota.components.items" class="bg-white p-5 rounded-lg shadow border border-gray-200 text-center">
+                            <i :class="component.icon" class="text-4xl teks-hijau mb-3"></i>
+                            <h4 class="font-bold text-lg">{{ component.name }}</h4>
+                            <p class="text-sm text-gray-600 mt-1">{{ component.description }}</p>
+                        </div>
+                    </div>
+                </section>
+                <section class="mb-12">
+                    <h3 class="text-2xl font-semibold teks-hijau mb-6 text-center"><i class="fas fa-exchange-alt mr-2"></i> {{ t.nota.anodeCathode.title }}</h3>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="flip-card">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front shadow-lg">
+                                    <i class="fas fa-minus-circle text-5xl text-red-500 mb-4"></i>
+                                    <h4 class="text-2xl font-bold">{{ t.nota.anodeCathode.anode.title }}</h4>
+                                    <p class="text-gray-500">({{ t.nota.anodeCathode.anode.terminal }})</p>
+                                    <p class="mt-4 font-semibold text-gray-700">{{ t.nota.anodeCathode.flipText }}</p>
+                                </div>
+                                <div class="flip-card-back shadow-lg">
+                                    <h4 class="text-xl font-bold mb-2">{{ t.nota.anodeCathode.anode.header }}:</h4>
+                                    <ul class="list-disc list-inside text-left">
+                                        <li v-for="point in t.nota.anodeCathode.anode.points" v-html="point"></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flip-card">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front shadow-lg">
+                                    <i class="fas fa-plus-circle text-5xl text-blue-500 mb-4"></i>
+                                    <h4 class="text-2xl font-bold">{{ t.nota.anodeCathode.cathode.title }}</h4>
+                                    <p class="text-gray-500">({{ t.nota.anodeCathode.cathode.terminal }})</p>
+                                    <p class="mt-4 font-semibold text-gray-700">{{ t.nota.anodeCathode.flipText }}</p>
+                                </div>
+                                <div class="flip-card-back shadow-lg">
+                                    <h4 class="text-xl font-bold mb-2">{{ t.nota.anodeCathode.cathode.header }}:</h4>
+                                    <ul class="list-disc list-inside text-left">
+                                        <li v-for="point in t.nota.anodeCathode.cathode.points" v-html="point"></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                 <section>
+                    <h3 class="text-2xl font-semibold teks-hijau mb-4"><i class="fas fa-pen-fancy mr-2"></i> {{ t.nota.cellNotation.title }}</h3>
+                    <div class="bg-green-50 p-6 rounded-lg border-l-4 border-hijau">
+                        <p class="text-gray-700 mb-4">{{ t.nota.cellNotation.intro }}</p>
+                        <div class="bg-gray-800 text-white p-4 rounded-lg text-center font-mono text-lg md:text-xl break-words" v-html="t.nota.cellNotation.format"></div>
+                        <p class="mt-4 text-gray-700"><strong>{{ t.nota.cellNotation.exampleTitle }}</strong></p>
+                        <div class="bg-white p-4 mt-2 rounded-lg text-center font-mono border-2 border-dashed border-hijau text-lg md:text-xl break-words">
+                           Zn(p) | Zn²⁺(ak) || Cu²⁺(ak) | Cu(p)
+                        </div>
+                        <ul class="mt-4 text-sm text-gray-600 space-y-1">
+                            <li v-for="item in t.nota.cellNotation.legend" v-html="item"></li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- Bahagian Eksperimen -->
+        <section v-if="paparan === 'eksperimen'">
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                <header class="text-center mb-8 border-b-2 border-hijau pb-4">
+                    <h2 class="text-3xl md:text-4xl font-bold teks-hijau">{{ t.eksperimen.title }}</h2>
+                    <p class="text-gray-600 mt-2">{{ t.eksperimen.subtitle }}</p>
+                </header>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-semibold teks-hijau mb-4"><i class="fas fa-bullseye mr-2"></i> {{ t.eksperimen.purpose.title }}</h3>
+                    <div class="bg-green-50 p-6 rounded-lg border-l-4 border-hijau"><p class="text-gray-700">{{ t.eksperimen.purpose.content }}</p></div>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-semibold teks-hijau mb-6"><i class="fas fa-tools mr-2"></i> {{ t.eksperimen.materials.title }}</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-bold text-lg mb-3">{{ t.eksperimen.materials.apparatus.title }}:</h4>
+                            <ul class="space-y-2 text-gray-700">
+                                <li v-for="item in t.eksperimen.materials.apparatus.items"><i :class="item.icon" class="w-6 teks-hijau"></i> {{ item.name }}</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-3">{{ t.eksperimen.materials.chemicals.title }}:</h4>
+                             <ul class="space-y-2 text-gray-700">
+                                <li v-for="item in t.eksperimen.materials.chemicals.items"><i :class="item.icon" class="w-6 teks-hijau"></i> {{ item.name }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="my-8 text-center">
+                    <a href="https://youtu.be/Lqrh0-TXkqA" target="_blank" rel="noopener noreferrer" class="block relative group cursor-pointer">
+                        <img :src="`https://placehold.co/600x400/2F855A/FFFFFF?text=${t.eksperimen.diagramText.replace(/ /g, '+')}`" alt="Susunan Radas Eksperimen" class="mx-auto rounded-lg shadow-md border-4 border-white transition-opacity duration-300 group-hover:opacity-80">
+                        <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <i class="fas fa-play-circle text-white text-6xl"></i>
+                        </div>
+                    </a>
+                    <p class="text-sm text-gray-500 mt-2 italic">{{ t.eksperimen.diagramCaption }}</p>
+                     <a href="https://youtu.be/Lqrh0-TXkqA" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-blue-600 hover:underline">
+                       <i class="fas fa-video mr-1"></i> {{ t.eksperimen.watchVideo }}
+                    </a>
+                </div>
+                <div class="mb-12">
+                    <h3 class="text-2xl font-semibold teks-hijau mb-4"><i class="fas fa-list-ol mr-2"></i> {{ t.eksperimen.procedure.title }}</h3>
+                    <ol class="list-decimal list-inside space-y-3 bg-green-50 p-6 rounded-lg border-l-4 border-hijau text-gray-700">
+                        <li v-for="step in t.eksperimen.procedure.steps">{{ step }}</li>
+                    </ol>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8 mb-8">
+                     <div>
+                        <h3 class="text-2xl font-semibold teks-hijau mb-4"><i class="fas fa-eye mr-2"></i> {{ t.eksperimen.observations.title }}</h3>
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-green-100">
+                                    <th class="p-3 border border-hijau">{{ t.eksperimen.observations.header.item }}</th>
+                                    <th class="p-3 border border-hijau">{{ t.eksperimen.observations.header.observation }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="obs in t.eksperimen.observations.rows">
+                                    <td class="p-3 border border-hijau font-semibold">{{ obs.item }}</td>
+                                    <td class="p-3 border border-hijau">{{ obs.observation }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold teks-hijau mb-4"><i class="fas fa-atom mr-2"></i> {{ t.eksperimen.equations.title }}</h3>
+                        <div class="space-y-4">
+                            <div class="bg-red-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-red-800">{{ t.eksperimen.equations.anode.title }}:</h4>
+                                <p class="font-mono text-center text-lg mt-2">Zn(p) → Zn²⁺(ak) + 2e⁻</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-blue-800">{{ t.eksperimen.equations.cathode.title }}:</h4>
+                                <p class="font-mono text-center text-lg mt-2">Cu²⁺(ak) + 2e⁻ → Cu(p)</p>
+                            </div>
+                             <div class="bg-green-50 p-4 rounded-lg">
+                                <h4 class="font-bold teks-hijau">{{ t.eksperimen.equations.overall.title }}:</h4>
+                                <p class="font-mono text-center text-lg mt-2">Zn(p) + Cu²⁺(ak) → Zn²⁺(ak) + Cu(p)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-semibold teks-hijau mb-4"><i class="fas fa-check-circle mr-2"></i> {{ t.eksperimen.conclusion.title }}</h3>
+                     <div class="bg-green-50 p-6 rounded-lg border-l-4 border-hijau">
+                        <p class="text-gray-700">{{ t.eksperimen.conclusion.content }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bahagian Soalan Struktur -->
+        <section v-if="paparan === 'struktur'">
+            <div class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+                <header class="text-center mb-8 border-b-2 border-hijau pb-4">
+                    <h2 class="text-3xl md:text-4xl font-bold teks-hijau">{{ t.struktur.title }}</h2>
+                    <p class="text-gray-600 mt-2">{{ t.struktur.subtitle }}</p>
+                </header>
+
+                <!-- Soalan 1 -->
+                <div class="mb-12 bg-green-50 p-6 rounded-lg border-l-4 border-hijau">
+                    <h3 class="text-xl font-bold teks-hijau mb-4">{{ t.struktur.question1.title }}</h3>
+                    <div class="mb-4">
+                        <img :src="t.struktur.question1.image" alt="Rajah Sel Kimia 1" class="mx-auto rounded-lg shadow-md border-2 border-gray-200">
+                    </div>
+                    <p class="text-gray-800 mb-4">{{ t.struktur.question1.question }}</p>
+                    <ol class="list-alpha list-inside space-y-4">
+                        <li v-for="sub in t.struktur.question1.sub_questions">
+                            <p class="font-semibold" v-html="sub.q"></p>
+                            <p class="text-sm text-gray-600 italic ml-4">{{ sub.marks }}</p>
+                        </li>
+                    </ol>
+                    <button @click="showAnswer1 = !showAnswer1" class="btn-hijau text-sm px-4 py-2 rounded-md mt-4">
+                        <i class="fas fa-eye mr-2"></i> {{ showAnswer1 ? t.struktur.hideAnswer : t.struktur.showAnswer }}
+                    </button>
+                    <div v-if="showAnswer1" class="mt-4 bg-white p-4 rounded-lg border-2 border-dashed border-hijau">
+                        <h4 class="font-bold text-lg mb-2 teks-hijau">{{ t.struktur.answerScheme }}</h4>
+                        <ol class="list-alpha list-inside space-y-3 text-gray-700">
+                             <li v-for="sub in t.struktur.question1.sub_questions">
+                                <p v-html="sub.answer"></p>
+                             </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Soalan 2 -->
+                <div class="bg-green-50 p-6 rounded-lg border-l-4 border-hijau">
+                    <h3 class="text-xl font-bold teks-hijau mb-4">{{ t.struktur.question2.title }}</h3>
+                    <div class="mb-4">
+                        <p class="text-gray-800 mb-4" v-html="t.struktur.question2.question"></p>
+                    </div>
+                    <ol class="list-alpha list-inside space-y-4">
+                        <li v-for="sub in t.struktur.question2.sub_questions">
+                            <p class="font-semibold" v-html="sub.q"></p>
+                            <p class="text-sm text-gray-600 italic ml-4">{{ sub.marks }}</p>
+                        </li>
+                    </ol>
+                     <button @click="showAnswer2 = !showAnswer2" class="btn-hijau text-sm px-4 py-2 rounded-md mt-4">
+                        <i class="fas fa-eye mr-2"></i> {{ showAnswer2 ? t.struktur.hideAnswer : t.struktur.showAnswer }}
+                    </button>
+                    <div v-if="showAnswer2" class="mt-4 bg-white p-4 rounded-lg border-2 border-dashed border-hijau">
+                        <h4 class="font-bold text-lg mb-2 teks-hijau">{{ t.struktur.answerScheme }}</h4>
+                        <ol class="list-alpha list-inside space-y-3 text-gray-700">
+                             <li v-for="sub in t.struktur.question2.sub_questions">
+                                <p v-html="sub.answer"></p>
+                             </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bahagian Kuiz -->
+        <div v-if="paparan === 'kuiz'" class="bg-white p-6 md:p-8 rounded-lg shadow-lg">
+            <div v-if="!mulaKuiz">
+                <h2 class="text-3xl font-bold teks-hijau text-center">{{ t.kuiz.title }}</h2>
+                <p class="text-gray-600 text-center mt-2 mb-6">{{ t.kuiz.intro }}</p>
+                <div class="text-center">
+                    <button @click="mulakanKuiz" class="btn-hijau font-bold py-3 px-8 rounded-full text-lg shadow-md hover:shadow-lg transform hover:-translate-y-1 transition">
+                        <i class="fas fa-play-circle mr-2"></i>{{ t.kuiz.startBtn }}
+                    </button>
+                </div>
+            </div>
+            <div v-if="mulaKuiz && !kuizSelesai">
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <p class="font-semibold teks-hijau">{{ t.kuiz.question }} {{ soalanSemasa + 1 }} {{ t.kuiz.of }} {{ t.soalan.length }}</p>
+                        <p class="font-bold text-gray-700 text-lg">{{ t.kuiz.score }}: {{ skor }}</p>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div class="bg-hijau h-2.5 rounded-full" :style="{ width: ((soalanSemasa + 1) / t.soalan.length) * 100 + '%' }"></div>
+                    </div>
+                </div>
+                <div class="bg-green-50 p-6 rounded-lg border-l-4 border-hijau">
+                    <p class="text-lg md:text-xl font-semibold text-gray-800 mb-6">{{ t.soalan[soalanSemasa].soalan }}</p>
+                    <div>
+                        <button v-for="(pilihan, index) in t.soalan[soalanSemasa].pilihan" 
+                                :key="index"
+                                @click="semakJawapan(pilihan)"
+                                class="w-full text-left p-4 rounded-lg border-2 mb-3 transition duration-300 ease-in-out"
+                                :class="{
+                                    'hover:bg-green-100 hover:border-hijau': jawapanDipilih === '',
+                                    'bg-green-200 border-green-500': jawapanDipilih === pilihan && pilihan === t.soalan[soalanSemasa].jawapan,
+                                    'bg-red-200 border-red-500': jawapanDipilih === pilihan && pilihan !== t.soalan[soalanSemasa].jawapan,
+                                    'cursor-not-allowed': jawapanDipilih !== ''
+                                }"
+                                :disabled="jawapanDipilih !== ''">
+                            {{ pilihan }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div v-if="kuizSelesai">
+                <h2 class="text-3xl font-bold teks-hijau text-center mb-4">{{ t.kuiz.completeTitle }}</h2>
+                <div class="text-center bg-green-50 p-8 rounded-lg">
+                    <p class="text-xl text-gray-700">{{ t.kuiz.finalScore }}</p>
+                    <p class="text-6xl font-bold teks-hijau my-4">{{ skor }} / {{ t.soalan.length }}</p>
+                    <p class="text-lg font-semibold" :class="mesejSkor.warna">{{ mesejSkor.teks }}</p>
+                    <button @click="cubaSemula" class="mt-8 btn-hijau font-bold py-3 px-8 rounded-full text-lg shadow-md hover:shadow-lg transform hover:-translate-y-1 transition">
+                        <i class="fas fa-redo mr-2"></i>{{ t.kuiz.retryBtn }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3"></script>
+    <script>
+        const { createApp } = Vue
+
+        const translations = {
+            bm: {
+                mainTitle: "Kimia: Sel Kimia",
+                nav: { nota: "Nota", eksperimen: "Eksperimen", struktur: "Struktur", kuiz: "Kuiz" },
+                nota: {
+                    title: "Sel Kimia (Sel Galvani / Sel Volta)",
+                    subtitle: "Menukarkan Tenaga Kimia kepada Tenaga Elektrik",
+                    diagramText: "Rajah Sel Daniell",
+                    diagramCaption: "Rajah menunjukkan contoh Sel Daniell, sejenis sel Galvani.",
+                    whatIs: { title: "Apa itu Sel Kimia?", content: "Sel kimia, juga dikenali sebagai sel Galvani atau sel Volta, ialah sejenis sel elektrokimia yang menghasilkan tenaga elektrik daripada tindak balas redoks (penurunan-pengoksidaan) yang berlaku secara spontan. Tenaga kimia yang tersimpan dalam bahan kimia ditukarkan kepada tenaga elektrik. Contoh paling mudah ialah bateri yang kita gunakan setiap hari!" },
+                    components: {
+                        title: "Komponen-komponen Penting",
+                        items: [
+                            { name: "Elektrod", description: "Konduktor (biasanya logam) di mana tindak balas separuh berlaku. Terdiri daripada Anod & Katod.", icon: "fas fa-battery-half" },
+                            { name: "Elektrolit", description: "Larutan yang mengandungi ion-ion bebas dan boleh mengkonduksikan arus elektrik.", icon: "fas fa-vial" },
+                            { name: "Titian Garam", description: "Menyambungkan dua sel separuh, membenarkan aliran ion untuk melengkapkan litar dan meneutralkan cas.", icon: "fas fa-bridge-water" },
+                            { name: "Voltmeter", description: "Menyukat beza upaya elektrik (voltan) yang dihasilkan antara dua elektrod.", icon: "fas fa-tachometer-alt" }
+                        ]
+                    },
+                    anodeCathode: {
+                        title: "Anod lawan Katod",
+                        flipText: "Terbalikkan untuk maklumat lanjut",
+                        anode: { title: "ANOD", terminal: "Terminal Negatif", header: "Di Anod", points: ["Berlaku tindak balas <strong>pengoksidaan</strong>.", "Logam lebih reaktif / kurang elektropositif.", "Kehilangan elektron (e⁻).", "Jisim elektrod berkurang.", "Mnemonic: <strong>AN OX</strong> (Anode is Oxidation)"] },
+                        cathode: { title: "KATOD", terminal: "Terminal Positif", header: "Di Katod", points: ["Berlaku tindak balas <strong>penurunan</strong>.", "Logam kurang reaktif / lebih elektropositif.", "Menerima elektron (e⁻).", "Jisim elektrod bertambah (jika ion logam terenap).", "Mnemonic: <strong>RED CAT</strong> (Reduction at Cathode)"] }
+                    },
+                    cellNotation: {
+                        title: "Notasi Sel",
+                        intro: "Notasi sel ialah cara ringkas untuk mewakili komponen-komponen dalam sebuah sel kimia. Ia mengikut format tertentu:",
+                        format: "Anod | Elektrolit Anod || Elektrolit Katod | Katod",
+                        exampleTitle: "Contoh Sel Daniell (Zink dan Kuprum):",
+                        legend: ["<span class='font-bold'>(p)</span>: pepejal", "<span class='font-bold'>(ak)</span>: akueus (larutan dalam air)", "<span class='font-bold'>|</span> : sempadan fasa (antara elektrod dan elektrolit)", "<span class='font-bold'>||</span> : titian garam"]
+                    }
+                },
+                eksperimen: {
+                    title: "Eksperimen: Membina Sel Daniell",
+                    subtitle: "Satu contoh sel kimia ringkas menggunakan zink dan kuprum.",
+                    diagramText: "Susunan Radas Eksperimen",
+                    diagramCaption: "Rajah susunan radas untuk membina Sel Daniell.",
+                    watchVideo: "Tonton Video Eksperimen",
+                    purpose: { title: "Tujuan", content: "Untuk membina sebuah sel kimia ringkas dan mengukur voltan yang terhasil." },
+                    materials: {
+                        title: "Radas dan Bahan",
+                        apparatus: { title: "Radas", items: [{name: "2 x Bikar 100ml", icon: "fas fa-flask"}, {name: "1 x Voltmeter", icon: "fas fa-tachometer-alt"}, {name: "2 x Wayar penyambung dengan klip buaya", icon: "fas fa-plug"}, {name: "1 x Kertas turas", icon: "fas fa-scroll"}, {name: "1 x Kertas pasir", icon: "fas fa-ruler-horizontal"}] },
+                        chemicals: { title: "Bahan", items: [{name: "1 x Kepingan zink", icon: "fas fa-layer-group"}, {name: "1 x Kepingan kuprum", icon: "fas fa-layer-group"}, {name: "Larutan Zink sulfat 1.0 mol dm⁻³", icon: "fas fa-vial"}, {name: "Larutan Kuprum(II) sulfat 1.0 mol dm⁻³", icon: "fas fa-vial"}, {name: "Larutan Kalium klorida / Natrium klorida 1.0 mol dm⁻³", icon: "fas fa-vial"}] }
+                    },
+                    procedure: { title: "Prosedur", steps: ["Bersihkan kepingan zink dan kuprum menggunakan kertas pasir.", "Tuangkan 50ml larutan zink sulfat ke dalam sebuah bikar dan 50ml larutan kuprum(II) sulfat ke dalam bikar yang lain.", "Celupkan kepingan zink ke dalam larutan zink sulfat dan kepingan kuprum ke dalam larutan kuprum(II) sulfat.", "Sediakan titian garam: lipat kertas turas, basahkan dengan larutan kalium klorida dan letakkan di antara kedua-dua bikar.", "Sambungkan kepingan zink (terminal negatif) dan kepingan kuprum (terminal positif) kepada voltmeter menggunakan wayar penyambung.", "Rekodkan bacaan voltmeter dan catatkan pemerhatian yang berlaku pada setiap elektrod dan larutan elektrolit selepas beberapa minit."] },
+                    observations: {
+                        title: "Pemerhatian",
+                        header: { item: "Perkara", observation: "Pemerhatian" },
+                        rows: [{ item: "Voltmeter", observation: "Menunjukkan bacaan (cth: 1.10 V)." }, { item: "Elektrod Zink (Anod)", observation: "Kepingan zink menjadi nipis / terhakis." }, { item: "Elektrod Kuprum (Katod)", observation: "Pepejal perang terenap. Jisim bertambah." }, { item: "Larutan Kuprum(II) sulfat", observation: "Warna biru larutan menjadi pudar." }]
+                    },
+                    equations: { title: "Persamaan Kimia", anode: { title: "Setengah Persamaan di Anod (-)" }, cathode: { title: "Setengah Persamaan di Katod (+)" }, overall: { title: "Persamaan Ion Keseluruhan" } },
+                    conclusion: { title: "Kesimpulan", content: "Pasangan logam zink dan kuprum boleh menghasilkan tenaga elektrik apabila dicelupkan ke dalam larutan elektrolit masing-masing dan disambungkan melalui titian garam. Tenaga kimia telah ditukarkan kepada tenaga elektrik." }
+                },
+                struktur: {
+                    title: "Soalan Struktur",
+                    subtitle: "Jawab semua soalan berikut.",
+                    showAnswer: "Tunjuk Jawapan",
+                    hideAnswer: "Sembunyi Jawapan",
+                    answerScheme: "Skema Jawapan",
+                    question1: {
+                        title: "Soalan 1",
+                        image: "https://i.postimg.cc/G2mhbgKG/sel-kimia.jpg",
+                        question: "Rajah di atas menunjukkan satu sel kimia yang dibina menggunakan elektrod zink dan kuprum.",
+                        sub_questions: [
+                            { q: "Logam manakah yang bertindak sebagai terminal negatif? Berikan sebab anda.", marks: "[2 markah]", answer: "<b>Zink.</b> Kerana zink lebih reaktif / lebih tinggi dalam siri elektrokimia berbanding kuprum." },
+                            { q: "Tulis setengah persamaan bagi tindak balas yang berlaku di elektrod kuprum.", marks: "[1 markah]", answer: "Cu²⁺(ak) + 2e⁻ → Cu(p)" },
+                            { q: "Nyatakan dua pemerhatian yang boleh direkodkan dalam eksperimen ini selepas 10 minit.", marks: "[2 markah]", answer: "1. Kepingan zink menipis. <br>2. Pepejal perang terenap pada kuprum ATAU Warna biru larutan kuprum(II) sulfat pudar." },
+                            { q: "Apakah yang akan berlaku kepada bacaan voltmeter jika elektrod zink digantikan dengan elektrod magnesium? Terangkan.", marks: "[2 markah]", answer: "<b>Bacaan voltmeter meningkat.</b> Jarak antara Mg dan Cu dalam siri elektrokimia lebih besar, menghasilkan beza upaya yang lebih tinggi." }
+                        ]
+                    },
+                    question2: {
+                        title: "Soalan 2",
+                        question: "Notasi sel bagi satu sel Galvani ialah <b>Mg(p) | Mg²⁺(ak) || Ag⁺(ak) | Ag(p)</b>.",
+                        sub_questions: [
+                            { q: "Namakan agen pengoksidaan dan agen penurunan dalam sel ini.", marks: "[2 markah]", answer: "Agen pengoksidaan: <b>Ion Argentum (Ag⁺)</b>. <br>Agen penurunan: <b>Magnesium (Mg)</b>." },
+                            { q: "Tulis persamaan ion keseluruhan bagi tindak balas redoks yang berlaku.", marks: "[1 markah]", answer: "Mg(p) + 2Ag⁺(ak) → Mg²⁺(ak) + 2Ag(p)" },
+                            { q: "Terangkan fungsi titian garam dalam sel ini.", marks: "[2 markah]", answer: "1. Melengkapkan litar dengan membenarkan ion mengalir. <br>2. Meneutralkan cas dalam kedua-dua sel separuh." }
+                        ]
+                    }
+                },
+                kuiz: {
+                    title: "Kuiz Sel Kimia",
+                    intro: "Uji kefahaman anda tentang topik ini. Terdapat 10 soalan.",
+                    startBtn: "Mula Kuiz",
+                    question: "Soalan",
+                    of: "daripada",
+                    score: "Skor",
+                    completeTitle: "Kuiz Selesai!",
+                    finalScore: "Skor Akhir Anda:",
+                    retryBtn: "Cuba Semula",
+                    scoreMessages: {
+                        cemerlang: "Cemerlang! Anda sangat faham topik ini!",
+                        bagus: "Bagus! Teruskan usaha anda.",
+                        cubaLagi: "Jangan putus asa! Cuba kaji semula nota dan cuba lagi."
+                    }
+                },
+                soalan: [
+                    { soalan: "Apakah fungsi utama sel kimia?", pilihan: ["Menukarkan tenaga elektrik kepada tenaga kimia", "Menukarkan tenaga kimia kepada tenaga elektrik", "Menghasilkan haba daripada tindak balas kimia", "Menyimpan tenaga elektrik"], jawapan: "Menukarkan tenaga kimia kepada tenaga elektrik" },
+                    { soalan: "Di elektrod manakah tindak balas pengoksidaan berlaku dalam sel kimia?", pilihan: ["Anod", "Katod", "Titian Garam", "Elektrolit"], jawapan: "Anod" },
+                    { soalan: "Apakah terminal bagi Anod dalam sel Galvani?", pilihan: ["Positif", "Negatif", "Neutral", "Bergantung kepada elektrolit"], jawapan: "Negatif" },
+                    { soalan: "Apakah fungsi titian garam dalam sel kimia?", pilihan: ["Untuk membenarkan aliran elektron", "Untuk bertindak sebagai elektrod", "Untuk melengkapkan litar dengan membenarkan aliran ion", "Untuk menyukat voltan sel"], jawapan: "Untuk melengkapkan litar dengan membenarkan aliran ion" },
+                    { soalan: "Manakah antara berikut adalah contoh sel kimia?", pilihan: ["Sel elektrolisis", "Sel Daniell", "Sel pemejalwapan", "Sel penyulingan"], jawapan: "Sel Daniell" },
+                    { soalan: "Proses penurunan (reduction) berlaku di...", pilihan: ["Anod", "Katod", "Litar luar", "Titian garam"], jawapan: "Katod" },
+                    { soalan: "Dalam sel Daniell yang menggunakan elektrod Zink dan Kuprum, logam manakah yang bertindak sebagai katod?", pilihan: ["Zink", "Kuprum", "Kedua-duanya", "Tiada"], jawapan: "Kuprum" },
+                    { soalan: "Jika jisim elektrod berkurang semasa tindak balas, ia adalah...", pilihan: ["Anod", "Katod", "Elektrod neutral", "Titian Garam"], jawapan: "Anod" },
+                    { soalan: "Dalam notasi sel, simbol '||' mewakili apa?", pilihan: ["Sempadan fasa", "Aliran elektron", "Titian garam", "Voltmeter"], jawapan: "Titian garam" },
+                    { soalan: "Elektron mengalir dari... ke... melalui litar luar dalam sel kimia.", pilihan: ["Katod ke Anod", "Anod ke Katod", "Elektrolit ke Elektrolit", "Titian garam ke Anod"], jawapan: "Anod ke Katod" }
+                ]
+            },
+            en: {
+                mainTitle: "Chemistry: Chemical Cell",
+                nav: { nota: "Notes", eksperimen: "Experiment", struktur: "Structured", kuiz: "Quiz" },
+                nota: {
+                    title: "Chemical Cell (Galvanic Cell / Voltaic Cell)",
+                    subtitle: "Converting Chemical Energy into Electrical Energy",
+                    diagramText: "Daniell Cell Diagram",
+                    diagramCaption: "The diagram shows an example of a Daniell Cell, a type of Galvanic cell.",
+                    whatIs: { title: "What is a Chemical Cell?", content: "A chemical cell, also known as a Galvanic or Voltaic cell, is a type of electrochemical cell that generates electrical energy from spontaneous redox (reduction-oxidation) reactions. Chemical energy stored in chemicals is converted into electrical energy. The simplest example is the batteries we use every day!" },
+                    components: {
+                        title: "Key Components",
+                        items: [
+                            { name: "Electrode", description: "A conductor (usually metal) where half-reactions occur. Consists of an Anode & Cathode.", icon: "fas fa-battery-half" },
+                            { name: "Electrolyte", description: "A solution containing free ions that can conduct electric current.", icon: "fas fa-vial" },
+                            { name: "Salt Bridge", description: "Connects the two half-cells, allowing ion flow to complete the circuit and neutralize charge.", icon: "fas fa-bridge-water" },
+                            { name: "Voltmeter", description: "Measures the electrical potential difference (voltage) generated between the two electrodes.", icon: "fas fa-tachometer-alt" }
+                        ]
+                    },
+                    anodeCathode: {
+                        title: "Anode vs. Cathode",
+                        flipText: "Flip for more info",
+                        anode: { title: "ANODE", terminal: "Negative Terminal", header: "At the Anode", points: ["<strong>Oxidation</strong> reaction occurs.", "More reactive / less electropositive metal.", "Loses electrons (e⁻).", "Mass of electrode decreases.", "Mnemonic: <strong>AN OX</strong> (Anode is Oxidation)"] },
+                        cathode: { title: "CATHODE", terminal: "Positive Terminal", header: "At the Cathode", points: ["<strong>Reduction</strong> reaction occurs.", "Less reactive / more electropositive metal.", "Gains electrons (e⁻).", "Mass of electrode increases (if metal ions are deposited).", "Mnemonic: <strong>RED CAT</strong> (Reduction at Cathode)"] }
+                    },
+                    cellNotation: {
+                        title: "Cell Notation",
+                        intro: "Cell notation is a shorthand way to represent the components of a chemical cell. It follows a specific format:",
+                        format: "Anode | Anode Electrolyte || Cathode Electrolyte | Cathode",
+                        exampleTitle: "Example for Daniell Cell (Zinc and Copper):",
+                        legend: ["<span class='font-bold'>(s)</span>: solid", "<span class='font-bold'>(aq)</span>: aqueous (solution in water)", "<span class='font-bold'>|</span> : phase boundary (between electrode and electrolyte)", "<span class='font-bold'>||</span> : salt bridge"]
+                    }
+                },
+                eksperimen: {
+                    title: "Experiment: Building a Daniell Cell",
+                    subtitle: "A simple chemical cell example using zinc and copper.",
+                    diagramText: "Experimental Setup",
+                    diagramCaption: "Diagram of the apparatus setup for building a Daniell Cell.",
+                    watchVideo: "Watch Experiment Video",
+                    purpose: { title: "Purpose", content: "To build a simple chemical cell and measure the resulting voltage." },
+                    materials: {
+                        title: "Apparatus and Materials",
+                        apparatus: { title: "Apparatus", items: [{name: "2 x 100ml Beakers", icon: "fas fa-flask"}, {name: "1 x Voltmeter", icon: "fas fa-tachometer-alt"}, {name: "2 x Connecting wires with alligator clips", icon: "fas fa-plug"}, {name: "1 x Filter paper", icon: "fas fa-scroll"}, {name: "1 x Sandpaper", icon: "fas fa-ruler-horizontal"}] },
+                        chemicals: { title: "Chemicals", items: [{name: "1 x Zinc plate", icon: "fas fa-layer-group"}, {name: "1 x Copper plate", icon: "fas fa-layer-group"}, {name: "1.0 mol dm⁻³ Zinc sulfate solution", icon: "fas fa-vial"}, {name: "1.0 mol dm⁻³ Copper(II) sulfate solution", icon: "fas fa-vial"}, {name: "1.0 mol dm⁻³ Potassium chloride / Sodium chloride solution", icon: "fas fa-vial"}] }
+                    },
+                    procedure: { title: "Procedure", steps: ["Clean the zinc and copper plates with sandpaper.", "Pour 50ml of zinc sulfate solution into one beaker and 50ml of copper(II) sulfate solution into another beaker.", "Dip the zinc plate into the zinc sulfate solution and the copper plate into the copper(II) sulfate solution.", "Prepare the salt bridge: fold a filter paper, moisten it with potassium chloride solution, and place it between the two beakers.", "Connect the zinc plate (negative terminal) and the copper plate (positive terminal) to the voltmeter using connecting wires.", "Record the voltmeter reading and note the observations at each electrode and electrolyte solution after a few minutes."] },
+                    observations: {
+                        title: "Observations",
+                        header: { item: "Item", observation: "Observation" },
+                        rows: [{ item: "Voltmeter", observation: "Shows a reading (e.g., 1.10 V)." }, { item: "Zinc Electrode (Anode)", observation: "The zinc plate becomes thinner / corrodes." }, { item: "Copper Electrode (Cathode)", observation: "A brown solid is deposited. Mass increases." }, { item: "Copper(II) sulfate solution", observation: "The blue color of the solution fades." }]
+                    },
+                    equations: { title: "Chemical Equations", anode: { title: "Half-Equation at Anode (-)" }, cathode: { title: "Half-Equation at Cathode (+)" }, overall: { title: "Overall Ionic Equation" } },
+                    conclusion: { title: "Conclusion", content: "A pair of zinc and copper metals can produce electrical energy when dipped into their respective electrolyte solutions and connected by a salt bridge. Chemical energy has been converted into electrical energy." }
+                },
+                struktur: {
+                    title: "Structured Questions",
+                    subtitle: "Answer all the following questions.",
+                    showAnswer: "Show Answer",
+                    hideAnswer: "Hide Answer",
+                    answerScheme: "Answer Scheme",
+                    question1: {
+                        title: "Question 1",
+                        image: "https://i.postimg.cc/G2mhbgKG/sel-kimia.jpg",
+                        question: "The diagram above shows a chemical cell constructed using zinc and copper electrodes.",
+                        sub_questions: [
+                            { q: "Which metal acts as the negative terminal? Give your reason.", marks: "[2 marks]", answer: "<b>Zinc.</b> Because zinc is more reactive / higher in the electrochemical series than copper." },
+                            { q: "Write the half-equation for the reaction that occurs at the copper electrode.", marks: "[1 mark]", answer: "Cu²⁺(aq) + 2e⁻ → Cu(s)" },
+                            { q: "State two observations that can be recorded in this experiment after 10 minutes.", marks: "[2 marks]", answer: "1. The zinc plate becomes thinner. <br>2. A brown solid is deposited on the copper OR The blue color of the copper(II) sulfate solution fades." },
+                            { q: "What would happen to the voltmeter reading if the zinc electrode is replaced with a magnesium electrode? Explain.", marks: "[2 marks]", answer: "<b>The voltmeter reading increases.</b> The distance between Mg and Cu in the electrochemical series is greater, resulting in a higher potential difference." }
+                        ]
+                    },
+                    question2: {
+                        title: "Question 2",
+                        question: "The cell notation for a Galvanic cell is <b>Mg(s) | Mg²⁺(aq) || Ag⁺(aq) | Ag(s)</b>.",
+                        sub_questions: [
+                            { q: "Name the oxidizing agent and the reducing agent in this cell.", marks: "[2 marks]", answer: "Oxidizing agent: <b>Silver ion (Ag⁺)</b>. <br>Reducing agent: <b>Magnesium (Mg)</b>." },
+                            { q: "Write the overall ionic equation for the redox reaction that occurs.", marks: "[1 mark]", answer: "Mg(s) + 2Ag⁺(aq) → Mg²⁺(aq) + 2Ag(s)" },
+                            { q: "Explain the function of the salt bridge in this cell.", marks: "[2 marks]", answer: "1. To complete the circuit by allowing ions to flow. <br>2. To neutralize charges in both half-cells." }
+                        ]
+                    }
+                },
+                kuiz: {
+                    title: "Chemical Cell Quiz",
+                    intro: "Test your understanding of this topic. There are 10 questions.",
+                    startBtn: "Start Quiz",
+                    question: "Question",
+                    of: "of",
+                    score: "Score",
+                    completeTitle: "Quiz Complete!",
+                    finalScore: "Your Final Score:",
+                    retryBtn: "Try Again",
+                    scoreMessages: {
+                        cemerlang: "Excellent! You have a great understanding of this topic!",
+                        bagus: "Good job! Keep up the effort.",
+                        cubaLagi: "Don't give up! Review the notes and try again."
+                    }
+                },
+                soalan: [
+                    { soalan: "What is the main function of a chemical cell?", pilihan: ["To convert electrical energy into chemical energy", "To convert chemical energy into electrical energy", "To produce heat from a chemical reaction", "To store electrical energy"], jawapan: "To convert chemical energy into electrical energy" },
+                    { soalan: "At which electrode does the oxidation reaction occur in a chemical cell?", pilihan: ["Anode", "Cathode", "Salt Bridge", "Electrolyte"], jawapan: "Anode" },
+                    { soalan: "What is the terminal of the Anode in a Galvanic cell?", pilihan: ["Positive", "Negative", "Neutral", "Depends on the electrolyte"], jawapan: "Negative" },
+                    { soalan: "What is the function of a salt bridge in a chemical cell?", pilihan: ["To allow the flow of electrons", "To act as an electrode", "To complete the circuit by allowing the flow of ions", "To measure the cell voltage"], jawapan: "To complete the circuit by allowing the flow of ions" },
+                    { soalan: "Which of the following is an example of a chemical cell?", pilihan: ["Electrolytic cell", "Daniell cell", "Sublimation cell", "Distillation cell"], jawapan: "Daniell cell" },
+                    { soalan: "The reduction process occurs at the...", pilihan: ["Anode", "Cathode", "External circuit", "Salt bridge"], jawapan: "Cathode" },
+                    { soalan: "In a Daniell cell using Zinc and Copper electrodes, which metal acts as the cathode?", pilihan: ["Zinc", "Copper", "Both", "Neither"], jawapan: "Copper" },
+                    { soalan: "If the mass of an electrode decreases during the reaction, it is the...", pilihan: ["Anode", "Cathode", "Neutral electrode", "Salt Bridge"], jawapan: "Anode" },
+                    { soalan: "In cell notation, what does the symbol '||' represent?", pilihan: ["Phase boundary", "Electron flow", "Salt bridge", "Voltmeter"], jawapan: "Salt bridge" },
+                    { soalan: "Electrons flow from the... to the... through the external circuit in a chemical cell.", pilihan: ["Cathode to Anode", "Anode to Cathode", "Electrolyte to Electrolyte", "Salt bridge to Anode"], jawapan: "Anode to Cathode" }
+                ]
+            }
+        };
+
+        createApp({
+            data() {
+                return {
+                    paparan: 'nota', // 'nota', 'eksperimen', 'struktur', atau 'kuiz'
+                    mulaKuiz: false,
+                    kuizSelesai: false,
+                    soalanSemasa: 0,
+                    skor: 0,
+                    jawapanDipilih: '',
+                    currentLanguage: 'bm',
+                    translations: translations,
+                    showAnswer1: false,
+                    showAnswer2: false
+                }
+            },
+            computed: {
+                t() {
+                    return this.translations[this.currentLanguage];
+                },
+                mesejSkor() {
+                    const peratusan = (this.skor / this.t.soalan.length) * 100;
+                    if (peratusan >= 80) return { teks: this.t.kuiz.scoreMessages.cemerlang, warna: 'teks-hijau' };
+                    if (peratusan >= 50) return { teks: this.t.kuiz.scoreMessages.bagus, warna: 'text-yellow-600' };
+                    return { teks: this.t.kuiz.scoreMessages.cubaLagi, warna: 'text-red-600' };
+                }
+            },
+            methods: {
+                setLanguage(lang) {
+                    this.currentLanguage = lang;
+                    this.mulaKuiz = false;
+                    this.kuizSelesai = false;
+                },
+                tukarPapar(pilihan) {
+                    this.paparan = pilihan;
+                },
+                mulakanKuiz() {
+                    this.kuizSelesai = false;
+                    this.mulaKuiz = true;
+                    this.soalanSemasa = 0;
+                    this.skor = 0;
+                    this.rawakkanSoalan();
+                },
+                rawakkanSoalan() {
+                    this.t.soalan.sort(() => Math.random() - 0.5);
+                    this.t.soalan.forEach(q => q.pilihan.sort(() => Math.random() - 0.5));
+                },
+                semakJawapan(pilihan) {
+                    this.jawapanDipilih = pilihan;
+                    if (pilihan === this.t.soalan[this.soalanSemasa].jawapan) {
+                        this.skor++;
+                    }
+                    setTimeout(() => this.soalanSeterusnya(), 1200);
+                },
+                soalanSeterusnya() {
+                    if (this.soalanSemasa < this.t.soalan.length - 1) {
+                        this.soalanSemasa++;
+                        this.jawapanDipilih = '';
+                    } else {
+                        this.kuizSelesai = true;
+                    }
+                },
+                cubaSemula() {
+                    this.mulakanKuiz();
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
+
